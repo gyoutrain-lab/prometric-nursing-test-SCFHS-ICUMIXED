@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometric Practice Test</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f9f9f9; padding:20px; }
+.container { max-width:720px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 15px rgba(0,0,0,.1);}
+h1{text-align:center;}
+.question{font-weight:bold;margin-bottom:15px;}
+.options button{width:100%;padding:10px;margin:6px 0;text-align:left;border-radius:5px;border:1px solid #ccc;background:#f0f0f0;cursor:pointer;}
+.options button:hover{background:#e0e0e0;}
+.feedback{margin-top:10px;font-weight:bold;}
+.next-btn,.start-btn{margin-top:20px;padding:10px 20px;border:none;border-radius:5px;background:#007bff;color:#fff;cursor:pointer;}
+input{width:100%;padding:10px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Prometric Practice Test</h1>
+
+<div id="nameScreen">
+<label>Enter Your Name:</label>
+<input id="takerName" placeholder="Your Name">
+<button class="start-btn" id="startBtn">Start Test</button>
+</div>
+
+<div id="quiz" style="display:none;">
+<div id="question" class="question"></div>
+<div id="options" class="options"></div>
+<div id="feedback" class="feedback"></div>
+<button id="nextBtn" class="next-btn">Next</button>
+</div>
+
+<div id="result" style="display:none;">
+<h2>Test Result</h2>
+<p>Name: <span id="displayName"></span></p>
+<p>Score: <span id="score"></span> / <span id="total"></span></p>
+</div>
+</div>
+
+<script>
+const questions = [
+
+{q:"Septic shock patient MAP 52 after fluids. Best next step?",o:["Phenylephrine","Norepinephrine","Dobutamine","Vasopressin only"],a:1,unsafe:true},
+{q:"Ventilated patient sudden high peak pressure, low tidal volume. First check?",o:["Chest X-ray","Tube kinking","ABG","Increase PEEP"],a:1,unsafe:true},
+{q:"Post-CABG sudden hypotension, muffled heart sounds, JVP ↑. Dx?",o:["RV infarct","Cardiac tamponade","Septic shock","Hypovolemia"],a:1,unsafe:true},
+{q:"TBI patient CPP calculation?",o:["ICP − MAP","MAP − ICP","SBP − DBP","CO × SV"],a:1,unsafe:true},
+{q:"ARDS ventilator strategy?",o:["High tidal volume","Low tidal volume","Zero PEEP","High RR"],a:1,unsafe:true},
+{q:"Hyperkalemia ECG shows peaked T waves. First drug?",o:["Insulin","Calcium gluconate","Albuterol","Furosemide"],a:1,unsafe:true},
+{q:"Massive PE with shock. Immediate therapy?",o:["IV heparin only","Thrombolysis","Diuretics","Beta-blocker"],a:1,unsafe:true},
+{q:"Neuro ICU sudden bradycardia + hypertension. Indicates?",o:["Vagal episode","Cushing reflex","Hypovolemia","Sepsis"],a:1,unsafe:true},
+{q:"DKA potassium 3.1 before insulin. Action?",o:["Start insulin","Give potassium first","Restrict fluids","Give bicarbonate"],a:1,unsafe:true},
+{q:"Post-intubation hypotension cause?",o:["Sedation effect","PE","Stroke","MI"],a:0,unsafe:true},
+
+{q:"Sepsis lactate remains high despite MAP goal. Meaning?",o:["Antibiotics failed","Ongoing hypoperfusion","Renal failure","Lab artifact"],a:1,unsafe:true},
+{q:"Unstable SVT with hypotension. Management?",o:["Adenosine","Synchronized cardioversion","Amiodarone drip","Vagal maneuvers"],a:1,unsafe:true},
+{q:"Neurogenic shock hallmark?",o:["Warm skin tachycardia","Hypotension + bradycardia","Hypertension","Cold extremities"],a:1,unsafe:true},
+{q:"ICP waveform elevated P2 means?",o:["Normal compliance","Decreased compliance","Artifact","Hypovolemia"],a:1,unsafe:true},
+{q:"Ventilator alarm: low exhaled volume. Likely cause?",o:["Bronchospasm","Circuit leak","High PEEP","ARDS"],a:1,unsafe:true},
+{q:"Acute upper GI bleed airway priority?",o:["IV fluids","Protect airway","Octreotide","NG tube"],a:1,unsafe:true},
+{q:"Post-MI papillary muscle rupture leads to?",o:["Chronic MR","Acute pulmonary edema","Pericarditis","Bradycardia"],a:1,unsafe:true},
+{q:"CRRT patient hypotension first nursing action?",o:["Increase pressor","Reduce ultrafiltration","Give diuretic","Stop dialysis"],a:1,unsafe:true},
+{q:"SAH vasospasm prevention drug?",o:["Heparin","Nimodipine","Steroids","Mannitol"],a:1,unsafe:true},
+{q:"ARDS prone positioning benefit?",o:["Decreases CO2","Improves oxygenation","Reduces sedation","Normalizes lungs"],a:1,unsafe:true},
+
+{q:"Septic shock first 3-hour bundle?",o:["Vasopressor","Broad antibiotics","Steroids","Bicarbonate"],a:1,unsafe:true},
+{q:"Post-line removal sudden dyspnea hypotension upright. Cause?",o:["Pneumothorax","Air embolism","MI","Stroke"],a:1,unsafe:true},
+{q:"Status epilepticus after benzodiazepine next?",o:["Phenobarbital","Phenytoin","Naloxone","Propofol only"],a:1,unsafe:true},
+{q:"Acute RV infarct management?",o:["Diuretics","IV fluids","Nitroglycerin","Beta-blocker"],a:1,unsafe:true},
+{q:"Hyponatremia with seizure immediate tx?",o:["Normal saline","3% hypertonic saline","Fluid restriction","Loop diuretic"],a:1,unsafe:true},
+{q:"Ventilator auto-PEEP correction?",o:["Increase RR","Increase expiratory time","Increase VT","Add PEEP"],a:1,unsafe:true},
+{q:"Cardiogenic shock preferred pressor?",o:["Dopamine","Norepinephrine","Phenylephrine","Vasopressin"],a:1,unsafe:true},
+{q:"Myasthenic crisis priority?",o:["Steroids","Assess ventilation","Plasmapheresis later","Sedation"],a:1,unsafe:true},
+{q:"Massive transfusion electrolyte risk?",o:["Hyperkalemia","Hypocalcemia","Hypernatremia","Acidosis only"],a:1,unsafe:true},
+{q:"ICU delirium strongest risk factor?",o:["Young age","Sleep deprivation","Short stay","Normal vision"],a:1,unsafe:true},
+
+{q:"PEA arrest reversible causes mnemonic?",o:["ABCDE","H’s & T’s","FAST","RACE"],a:1,unsafe:true},
+{q:"TBI hypotension impact?",o:["Protective","Increases mortality","No effect","Lowers ICP"],a:1,unsafe:true},
+{q:"Acute severe asthma ventilator strategy?",o:["High RR","Permissive hypercapnia","Low PEEP","High VT"],a:1,unsafe:true},
+{q:"Post-op day 2 sudden dyspnea chest pain tachycardia. Dx?",o:["Atelectasis","Pulmonary embolism","Pneumonia","Fluid overload"],a:1,unsafe:true},
+{q:"Brain death confirmation requires?",o:["CT scan","Apnea test","EEG only","MRI"],a:1,unsafe:true},
+{q:"Septic shock cold mottled extremities indicate?",o:["Recovery","Poor perfusion","Normal pressor effect","Allergy"],a:1,unsafe:true},
+{q:"Ventilator-associated pneumonia prevention?",o:["Daily antibiotics","HOB elevation","Supine position","Routine suction"],a:1,unsafe:true},
+{q:"Acute pulmonary edema first intervention?",o:["IV fluids","NIV/CPAP","Beta-blocker","Morphine only"],a:1,unsafe:true},
+{q:"Rhabdomyolysis renal protection?",o:["Fluid restriction","Aggressive IV fluids","Dialysis first","Diuretics"],a:1,unsafe:true},
+{q:"Sepsis MAP target?",o:["55","65","75","80"],a:1,unsafe:true},
+
+{q:"Acute ischemic stroke before tPA BP strategy?",o:["Lower aggressively","Permissive hypertension","Normalize BP","Give diuretics"],a:1,unsafe:true},
+{q:"Cardiac tamponade paradoxical pulse cause?",o:["LV ischemia","Impaired filling","Arrhythmia","Valve failure"],a:1,unsafe:true},
+{q:"Ventilator sudden desaturation + hypotension + tracheal shift. Dx?",o:["PE","Tension pneumothorax","ARDS","Mucus plug"],a:1,unsafe:true},
+{q:"Septic shock refractory to NE. Add?",o:["Albumin","Vasopressin","Dobutamine","Nitroprusside"],a:1,unsafe:true},
+{q:"ICP first-line non-drug intervention?",o:["Mannitol","Head elevation","Hyperventilation","Steroids"],a:1,unsafe:true},
+{q:"Acute aortic dissection pain?",o:["Burning","Tearing radiating to back","Pleuritic","Epigastric"],a:1,unsafe:true},
+{q:"Ventilator low minute ventilation alarm means?",o:["High RR","Apnea or low VT","High PEEP","Bronchospasm"],a:1,unsafe:true},
+{q:"Unstable bradycardia first medication?",o:["Epinephrine","Atropine","Adenosine","Amiodarone"],a:1,unsafe:true},
+{q:"Septic shock lactate clearance suggests?",o:["Worsening","Improved perfusion","Renal failure","Error"],a:1,unsafe:true},
+{q:"Refractory hyperkalemia definitive tx?",o:["Insulin","Calcium","Hemodialysis","Albuterol"],a:2,unsafe:true}
+];
+
+
+// shuffle
+function shuffleQuestion(q){
+  const o=[...q.o];const c=o[q.a];
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
+  return {...q,o,a:o.indexOf(c)};
+}
+
+let shuffled=questions.map(shuffleQuestion);
+let i=0,score=0,name="";
+
+function showQ(){
+  const q=shuffled[i];
+  question.innerText=`Q${i+1}. ${q.q}`;
+  options.innerHTML="";
+  q.o.forEach((t,x)=>{
+    const b=document.createElement("button");
+    b.innerText=String.fromCharCode(65+x)+". "+t;
+    b.onclick=()=>check(x);
+    options.appendChild(b);
+  });
+  feedback.innerText="";
+}
+
+function check(x){
+  const q=shuffled[i];
+  if(x===q.a){feedback.innerText="Correct";feedback.style.color="green";score++;}
+  else{feedback.innerText="Wrong. Correct: "+q.o[q.a];feedback.style.color="red";}
+  nextBtn.style.display="block";
+}
+
+nextBtn.onclick=()=>{
+  i++;
+  if(i<shuffled.length){showQ();nextBtn.style.display="none";}
+  else{
+    quiz.style.display="none";
+    result.style.display="block";
+    displayName.innerText=name;
+    scoreSpan.innerText=score;
+    total.innerText=shuffled.length;
+  }
+};
+
+startBtn.onclick=()=>{
+  if(!takerName.value.trim()) return alert("Enter name");
+  name=takerName.value;
+  nameScreen.style.display="none";
+  quiz.style.display="block";
+  nextBtn.style.display="none";
+  showQ();
+};
+</script>
+</body>
+</html>
